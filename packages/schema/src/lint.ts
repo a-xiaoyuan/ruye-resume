@@ -21,7 +21,7 @@ const len = (s: string) => [...s.trim()].length;
 
 /** 有要点的模块：经历、项目、科研 */
 function bulletsOf(m: Module): { id: string; bullets: string[] }[] {
-  if (m.type === "work" || m.type === "internship" || m.type === "project" || m.type === "research") {
+  if (m.type === "work" || m.type === "internship" || m.type === "campus" || m.type === "project" || m.type === "research") {
     return m.data.items.map((it) => ({ id: it.id, bullets: (it.bullets ?? []).filter(isText) }));
   }
   return [];

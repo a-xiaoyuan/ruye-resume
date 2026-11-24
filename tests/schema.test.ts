@@ -295,3 +295,32 @@ test("出生年月可以显示成年龄：按今天算周岁", async () => {
   const [b] = renderableModules(doc, today) as { data: { birthday: string } }[];
   assert.equal(b.data.birthday, "19 岁");
 });
+
+test("实习经历的部门、参与项目与校园经历：校验通过，Markdown 往返不丢失", () => {
+  const doc = load("medium");
+  const intern = doc.modules.find((m) => m.type === "internship");
+  assert.ok(intern && intern.type === "internship");
+  intern.data.items[0].department = "基础架构部";
+  intern.data.items[0].project = "统一认证中心、API 网关";
+  doc.modules.push({
+    id: "m-campus",
+    type: "campus",
+    visible: true,
+    data: { items: [{ id: "c1", org: "计算机学院学生会", title: "技术部部长", start: "2024-09", end: "2025-06", summary: "学院技术社团", bullets: ["组织 3 场技术分享，累计 400 人参加"] }] },
+  });
+  assert.equal(validateDocument(doc).ok, true);
+
+  const back = fromMarkdown(toMarkdown(doc)).doc;
+  const it = back.modules.find((m) => m.type === "internship");
+  assert.ok(it && it.type === "internship");
+  assert.equal(it.data.items[0].department, "基础架构部");
+  assert.equal(it.data.items[0].project, "统一认证中心、API 网关");
+  const campus = back.modules.find((m) => m.type === "campus");
+  assert.ok(campus && campus.type === "campus");
+  assert.equal(campus.data.items[0].org, "计算机学院学生会");
+  assert.equal(campus.data.items[0].title, "技术部部长");
+  assert.deepEqual(campus.data.items[0].bullets, ["组织 3 场技术分享，累计 400 人参加"]);
+
+  // 「在校经历」「学生工作」等别名也归到校园经历
+  assert.equal(fromMarkdown("# 张三\n\n## 学生工作\n\n### 学生会 | 干事\n- 组织迎新").doc.modules.some((m) => m.type === "campus"), true);
+});

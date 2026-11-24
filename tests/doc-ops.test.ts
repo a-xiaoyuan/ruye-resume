@@ -56,6 +56,15 @@ test("拖拽排序、添加与删除模块", () => {
   assert.equal(removeModule(added.doc, added.id).modules.length, doc.modules.length);
 });
 
+test("添加模块：有自我评价时插在它前面；新增的校园经历通过校验", () => {
+  const doc = load("full");
+  assert.equal(doc.modules.at(-1)!.type, "summary");
+  const added = addModule(doc, "campus");
+  assert.equal(added.doc.modules.at(-1)!.type, "summary");
+  assert.equal(added.doc.modules.at(-2)!.type, "campus");
+  assert.ok(validateDocument(added.doc).ok);
+});
+
 test("新增的空条目通过校验；条目标题有兜底", () => {
   const doc = load("short");
   for (const m of doc.modules) {

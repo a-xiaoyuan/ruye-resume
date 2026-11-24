@@ -54,7 +54,7 @@
   }
 })
 
-#let timed = ("education", "work", "internship", "project", "research")
+#let timed = ("education", "work", "internship", "campus", "project", "research")
 
 #let header() = {
   let lhs = {

@@ -120,7 +120,7 @@ function checkExperience(ctx: Ctx, it: Record<string, unknown>, p: string): void
   reqString(ctx, it, "title", p);
   reqDate(ctx, it, "start", p, false);
   reqDate(ctx, it, "end", p, false);
-  optString(ctx, it, "summary", p);
+  for (const k of ["department", "project", "summary"]) optString(ctx, it, k, p);
   stringArray(ctx, it.techStack, `${p}.techStack`, true);
   stringArray(ctx, it.bullets, `${p}.bullets`, false);
 }
@@ -163,6 +163,7 @@ function checkModuleData(ctx: Ctx, type: ModuleType, data: Record<string, unknow
       return;
     case "work":
     case "internship":
+    case "campus":
       items(ctx, data, p, (it, ip) => checkExperience(ctx, it, ip));
       return;
     case "project":
@@ -342,7 +343,8 @@ function isRecoverableModule(m: unknown): boolean {
       return isItemList(d.items, (it) => isText(it.school) && isText(it.major) && isText(it.degree) && isText(it.start) && isText(it.end) && isTextList(it.highlights));
     case "work":
     case "internship":
-      return isItemList(d.items, (it) => isText(it.org) && isText(it.title) && isText(it.start) && isText(it.end) && isText(it.summary) && isTextList(it.techStack) && isTextList(it.bullets));
+    case "campus":
+      return isItemList(d.items, (it) => isText(it.org) && isText(it.department) && isText(it.title) && isText(it.project) && isText(it.start) && isText(it.end) && isText(it.summary) && isTextList(it.techStack) && isTextList(it.bullets));
     case "project":
       return isItemList(
         d.items,

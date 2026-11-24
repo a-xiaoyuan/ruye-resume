@@ -117,6 +117,7 @@
   research: "<path d='M9 3h6M10 3v6.2l-5.2 9.1A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.6-2.7L14 9.2V3M7.5 15h9' fill='none' stroke='{c}' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>",
   paper: "<path d='M7 3h7l5 5v13H7z' fill='none' stroke='{c}' stroke-width='2' stroke-linejoin='round'/><path d='M14 3v5h5M10 13h6M10 17h6' fill='none' stroke='{c}' stroke-width='2' stroke-linecap='round'/>",
   award: "<circle cx='12' cy='9' r='5.5' fill='none' stroke='{c}' stroke-width='2'/><path d='m8.6 13.3-1.4 7.7L12 18.6l4.8 2.4-1.4-7.7' fill='none' stroke='{c}' stroke-width='2' stroke-linejoin='round'/>",
+  campus: "<path d='M5.5 21V3.5M5.5 4.5h12l-2.6 4.2 2.6 4.3h-12' fill='none' stroke='{c}' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>",
   summary: "<path d='M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z' fill='none' stroke='{c}' stroke-width='2' stroke-linejoin='round'/>",
 )
 #let svg-image(body, color, size) = image(
@@ -336,6 +337,11 @@
 )
 #let meta-lines(item, url: none, summary-label: "简介") = {
   let out = ()
+  // 实习 / 工作经历里参与的项目名：放在简介前面，招聘方一眼能看到做的是哪个项目
+  let proj = get(item, "project")
+  if proj != none {
+    out.push(labeled("项目", text(size: meta-size, weight: "bold", fill: ink)[#proj]))
+  }
   let s = get(item, "summary")
   let stack = nonempty(get(item, "techStack"))
   if s != none {
@@ -384,6 +390,7 @@
 #let experience-units(item) = {
   let lhs = {
     title-text(item.org)
+    if has(item, "department") { sep; meta(item.department) }
     if has(item, "title") { sep; role-text(item.title) }
   }
   item-units(headline(lhs, date-range(get(item, "start"), get(item, "end"))), bullets(get(item, "bullets")), metas: meta-lines(item))
@@ -484,6 +491,7 @@
   research: "科研经历",
   paper: "论文发表",
   award: "获奖情况",
+  campus: "校园经历",
   summary: "自我评价",
 )
 
@@ -501,6 +509,7 @@
     education: education-units,
     work: experience-units,
     internship: experience-units,
+    campus: experience-units,
     project: project-units,
     research: research-units,
   ).at(ty)

@@ -150,3 +150,54 @@ test("常用选项：点一下填入学历", async ({ page }) => {
   await edu.getByRole("group", { name: "学历常用选项" }).getByRole("button", { name: "硕士" }).click();
   await expect(degree).toHaveValue("硕士");
 });
+
+test("多行输入框：窗口从窄变宽后重新计算高度，不留大片空白", async ({ page }) => {
+  // 在窄屏下打开（高度按窄宽度量出来），再拉宽
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.reload();
+  await ready(page);
+  const box = page.locator(".studio textarea").filter({ hasText: /./ }).first();
+  await box.scrollIntoViewIfNeeded();
+  const narrow = await box.evaluate((el) => el.getBoundingClientRect().height);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // 宽了以后行数变少，高度应缩回到内容的自然高度
+  await expect
+    .poll(() =>
+      box.evaluate((el, narrow) => {
+        const t = el as HTMLTextAreaElement;
+        const now = t.getBoundingClientRect().height;
+        const old = t.style.height;
+        t.style.height = "auto";
+        const natural = t.scrollHeight;
+        t.style.height = old;
+        return Math.abs(now - natural) <= 2 && now < narrow;
+      }, narrow),
+    )
+    .toBe(true);
+});
+
+test("实习经历可填部门与参与项目；可以添加校园经历与其他链接", async ({ page }) => {
+  await page.getByRole("button", { name: "实习经历", exact: true }).click();
+  await page.getByLabel("部门 / 团队（可选）").first().fill("基础架构部");
+  await page.getByLabel("参与项目（可选）").first().fill("统一认证中心");
+  await expect(page.getByLabel("参与项目（可选）").first()).toHaveValue("统一认证中心");
+
+  await page.getByRole("button", { name: "调整结构" }).click();
+  await page.getByRole("button", { name: "校园经历" }).click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "＋ 添加一段经历" }).click();
+  await page.getByLabel("组织 / 社团").fill("计算机学院学生会");
+  await expect(page.getByLabel("组织 / 社团")).toHaveValue("计算机学院学生会");
+
+  await page.getByRole("button", { name: "基本信息", exact: true }).click();
+  await page.getByRole("button", { name: "＋ 添加链接" }).click();
+  await page.getByLabel("第 1 个链接的名称").fill("力扣");
+  await page.getByLabel("第 1 个链接的地址").fill("https://leetcode.cn/u/example");
+  await ready(page);
+  await expect(page.locator(".fit-pill")).not.toHaveClass(/error/);
+
+  // 刷新后都还在
+  await page.reload();
+  await ready(page);
+  await expect(page.getByLabel("第 1 个链接的名称")).toHaveValue("力扣");
+});

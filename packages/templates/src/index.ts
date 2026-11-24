@@ -131,7 +131,7 @@ export const TEMPLATE_META: TemplateMeta[] = [
     name: "经典 · 简洁",
     description: "姓名左对齐、单一主色、细线标题，没有大面积色块。打印清爽、系统解析稳妥，适合绝大多数投递。",
     tokens: CLASSIC_TOKENS,
-    recommendedOrder: ["basic_info", "job_intention", "education", "skills", "internship", "work", "project", "research", "paper", "award", "summary"],
+    recommendedOrder: ["basic_info", "job_intention", "education", "skills", "internship", "work", "project", "research", "paper", "award", "campus", "summary"],
     group: "classic",
   },
   {
@@ -139,7 +139,7 @@ export const TEMPLATE_META: TemplateMeta[] = [
     name: "极简 · 黑白",
     description: "只用黑与深灰，没有图标和色块，标题下一条黑色细线。黑白打印与系统解析效果最稳，主题色不生效。",
     tokens: MINIMAL_TOKENS,
-    recommendedOrder: ["basic_info", "job_intention", "education", "skills", "work", "internship", "project", "research", "paper", "award", "summary"],
+    recommendedOrder: ["basic_info", "job_intention", "education", "skills", "work", "internship", "project", "research", "paper", "award", "campus", "summary"],
     fixedTheme: "mono",
     group: "classic",
   },
@@ -148,7 +148,7 @@ export const TEMPLATE_META: TemplateMeta[] = [
     name: "雅致 · 衬线",
     description: "页眉上下双细线、宋体姓名居中，模块标题居中、两侧渐隐短线。稳重，适合国企、银行、研究岗。",
     tokens: ELEGANT_TOKENS,
-    recommendedOrder: ["basic_info", "job_intention", "education", "research", "paper", "skills", "internship", "work", "project", "award", "summary"],
+    recommendedOrder: ["basic_info", "job_intention", "education", "research", "paper", "skills", "internship", "work", "project", "award", "campus", "summary"],
     group: "classic",
   },
   {
@@ -156,7 +156,7 @@ export const TEMPLATE_META: TemplateMeta[] = [
     name: "时间轴",
     description: "经历按时间轴排：左侧时间列、竖线与圆点，右侧内容；标题是浅色标签条。经历多、时间线清晰时最好看。",
     tokens: TIMELINE_TOKENS,
-    recommendedOrder: ["basic_info", "job_intention", "work", "internship", "project", "education", "skills", "research", "paper", "award", "summary"],
+    recommendedOrder: ["basic_info", "job_intention", "work", "internship", "project", "education", "skills", "research", "paper", "award", "campus", "summary"],
     group: "colorful",
   },
   {
@@ -164,7 +164,7 @@ export const TEMPLATE_META: TemplateMeta[] = [
     name: "校招 · 横幅",
     description: "页顶渐变横幅、圆形图标标题、胶囊日期，教育前置。适合应届生与实习。",
     tokens: CAMPUS_SERIF_TOKENS,
-    recommendedOrder: ["basic_info", "job_intention", "education", "skills", "internship", "work", "project", "research", "paper", "award", "summary"],
+    recommendedOrder: ["basic_info", "job_intention", "education", "skills", "internship", "work", "project", "research", "paper", "award", "campus", "summary"],
     group: "colorful",
   },
   {
@@ -172,7 +172,7 @@ export const TEMPLATE_META: TemplateMeta[] = [
     name: "社招 · 侧条",
     description: "左缘渐变色条、大号姓名、联系方式竖排，信息更密，技能与履历优先。适合 1～8 年经验。",
     tokens: SOCIAL_SANS_TOKENS,
-    recommendedOrder: ["basic_info", "job_intention", "skills", "work", "internship", "project", "education", "research", "paper", "award", "summary"],
+    recommendedOrder: ["basic_info", "job_intention", "skills", "work", "internship", "project", "education", "research", "paper", "award", "campus", "summary"],
     group: "colorful",
   },
   {
@@ -180,7 +180,7 @@ export const TEMPLATE_META: TemplateMeta[] = [
     name: "双栏 · 深色侧栏",
     description: "左侧深色渐变侧栏放联系方式、技能、教育、获奖，右侧放经历，两栏自动平衡。内容多时提高一页容量。",
     tokens: SPLIT_COMPACT_TOKENS,
-    recommendedOrder: ["basic_info", "job_intention", "skills", "education", "award", "work", "internship", "project", "research", "paper", "summary"],
+    recommendedOrder: ["basic_info", "job_intention", "skills", "education", "award", "work", "internship", "project", "research", "paper", "campus", "summary"],
     group: "colorful",
   },
 ];

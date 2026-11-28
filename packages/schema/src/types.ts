@@ -89,9 +89,13 @@ export interface EducationItem {
 export interface ExperienceItem {
   id: string;
   org: string;
+  /** 部门 / 团队，如「抖音电商」，排在公司名后面（可选） */
+  department?: string;
   title: string;
   start: string;
   end: string;
+  /** 参与的项目名，如「统一认证中心」；多个用顿号隔开。显示在标题下「项目：」一行（可选） */
+  project?: string;
   summary?: string;
   techStack?: string[];
   bullets: string[];
@@ -144,6 +148,8 @@ export interface AwardItem {
 export interface EducationModule extends ModuleBase { type: "education"; data: { items: EducationItem[] } }
 export interface WorkModule extends ModuleBase { type: "work"; data: { items: ExperienceItem[] } }
 export interface InternshipModule extends ModuleBase { type: "internship"; data: { items: ExperienceItem[] } }
+/** 校园经历：学生会、社团、助教、志愿活动等。条目结构与实习经历相同（组织 = 社团 / 学生组织，岗位 = 职务） */
+export interface CampusModule extends ModuleBase { type: "campus"; data: { items: ExperienceItem[] } }
 export interface ProjectModule extends ModuleBase { type: "project"; data: { items: ProjectItem[] } }
 /**
  * 专业技能有两种内容，可以只用一种，也可以混用：
@@ -165,6 +171,7 @@ export type Module =
   | WorkModule
   | InternshipModule
   | ProjectModule
+  | CampusModule
   | SkillsModule
   | ResearchModule
   | PaperModule
@@ -184,6 +191,7 @@ export const MODULE_TYPES: readonly ModuleType[] = [
   "research",
   "paper",
   "award",
+  "campus",
   "summary",
 ];
 
@@ -199,5 +207,6 @@ export const MODULE_LABELS: Record<ModuleType, string> = {
   research: "科研经历",
   paper: "论文发表",
   award: "获奖情况",
+  campus: "校园经历",
   summary: "自我评价",
 };

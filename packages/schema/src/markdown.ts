@@ -79,10 +79,13 @@ export function toMarkdown(doc: RuyeDocument): string {
         break;
       case "work":
       case "internship":
+      case "campus":
         for (const it of m.data.items) {
           out.push(`### ${joinTitle(it.org, it.title)}`);
           const r = dateRange(it.start, it.end);
           if (r) out.push(r);
+          out.push(...kv("部门", it.department));
+          out.push(...kv("项目", it.project));
           out.push(...kv("简介", it.summary));
           if (it.techStack?.length) out.push(`- 技术栈：${it.techStack.join("、")}`);
           for (const b of it.bullets) out.push(`- ${b}`);
@@ -145,6 +148,11 @@ const HEADING_ALIASES: Record<string, ModuleType> = {
   工作经验: "work",
   实习经历: "internship",
   实习经验: "internship",
+  校园经历: "campus",
+  在校经历: "campus",
+  学生工作: "campus",
+  社团经历: "campus",
+  校园活动: "campus",
   项目经历: "project",
   项目经验: "project",
   专业技能: "skills",
@@ -293,6 +301,7 @@ export function fromMarkdown(src: string): MarkdownImportResult {
         break;
       case "work":
       case "internship":
+      case "campus":
         it = { id, org: parts[0] ?? "", title: parts[1] ?? "", start: "", end: "", bullets: [] };
         break;
       case "project":
@@ -359,8 +368,10 @@ export function fromMarkdown(src: string): MarkdownImportResult {
         item![k] = v;
       };
       const t = current.type;
-      if ((label === "简介" || label === "项目简介" || label === "项目介绍") && (t === "work" || t === "internship" || t === "project")) return set("summary", value);
-      if (label === "技术栈" && (t === "work" || t === "internship" || t === "project")) return set("techStack", value.split(LIST_SPLIT).filter(Boolean));
+      if ((label === "简介" || label === "项目简介" || label === "项目介绍") && (t === "work" || t === "internship" || t === "campus" || t === "project")) return set("summary", value);
+      if (label === "部门" && (t === "work" || t === "internship" || t === "campus")) return set("department", value);
+      if ((label === "项目" || label === "项目名称") && (t === "work" || t === "internship" || t === "campus")) return set("project", value);
+      if (label === "技术栈" && (t === "work" || t === "internship" || t === "campus" || t === "project")) return set("techStack", value.split(LIST_SPLIT).filter(Boolean));
       if (label === "链接" && (t === "project" || t === "paper")) return set("url", value);
       if (label === "期刊/会议" && t === "paper") return set("venue", value);
       if (label === "作者" && t === "paper") return set("authors", value);

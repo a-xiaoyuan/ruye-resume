@@ -39,6 +39,13 @@ export function toggleModule(doc: RuyeDocument, id: string): RuyeDocument {
 export function addModule(doc: RuyeDocument, type: ModuleType): { doc: RuyeDocument; id: string } {
   const m = createModule(type);
   if (type === "basic_info") return { doc: touch({ ...doc, modules: [m, ...doc.modules] }), id: m.id };
+  // 自我评价通常是最后一块：新加的模块插在它前面，不跑到结尾
+  const at = doc.modules.findIndex((x) => x.type === "summary");
+  if (at >= 0) {
+    const modules = [...doc.modules];
+    modules.splice(at, 0, m);
+    return { doc: touch({ ...doc, modules }), id: m.id };
+  }
   return { doc: touch({ ...doc, modules: [...doc.modules, m] }), id: m.id };
 }
 
@@ -59,6 +66,7 @@ export function newItem(type: ListModule["type"]): ListItem {
       return { id, school: "", start: "", end: "", highlights: [] };
     case "work":
     case "internship":
+    case "campus":
       return { id, org: "", title: "", start: "", end: "", techStack: [], bullets: [""] };
     case "project":
       return { id, name: "", techStack: [], bullets: [""] };

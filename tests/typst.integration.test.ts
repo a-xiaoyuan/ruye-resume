@@ -252,6 +252,23 @@ describe("Typst 黄金测试", { skip }, () => {
     }
   });
 
+  test("实习经历带部门与参与项目、加校园经历时，所有模板都能排版并显示出来", async () => {
+    const doc = load("short");
+    for (const m of doc.modules) {
+      if (m.type === "internship" || m.type === "work") for (const it of m.data.items) Object.assign(it, { department: "基础架构部", project: "统一认证中心" });
+    }
+    doc.modules.push({
+      id: "m-campus",
+      type: "campus",
+      visible: true,
+      data: { items: [{ id: "c1", org: "计算机学院学生会", title: "技术部部长", start: "2024-09", end: "2025-06", bullets: ["组织 3 场技术分享，累计 400 人参加"] }] },
+    });
+    for (const t of templates.values()) {
+      const svg = await engine.svg(doc, t, t.defaultTokens, A4_HEIGHT_MM);
+      assert.ok(svg.includes("typst-doc"), t.id);
+    }
+  });
+
   test("没有基本信息模块、只有正文模块时也能排版", async () => {
     const doc = load("short");
     doc.modules = doc.modules.filter((m) => m.type !== "basic_info" && m.type !== "job_intention");

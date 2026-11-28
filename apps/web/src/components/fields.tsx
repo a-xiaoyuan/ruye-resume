@@ -30,6 +30,21 @@ function AutoTextarea(props: { value: string; onChange: (v: string) => void; onK
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
   }, [props.value]);
+  // 宽度变了（窗口缩放、转屏、收起预览、首次渲染时还没布局好）也要重新算高度，
+  // 否则在窄宽度下量出的高度会一直留着，编辑区出现大片空白
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    let lastWidth = el.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth === lastWidth || el.clientWidth === 0) return;
+      lastWidth = el.clientWidth;
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
     <textarea
       id={props.id}
@@ -324,6 +339,36 @@ export function PhotoField({ value, onChange, onError }: { value: string | undef
           if (f) pick(f);
         }}
       />
+    </div>
+  );
+}
+
+/** 其他链接：力扣、掘金、作品集等。每行「名称 + 地址」，地址为空的行不会出现在简历上 */
+export function LinkList({ value, onChange }: { value: { label: string; url: string }[] | undefined; onChange: (v: { label: string; url: string }[]) => void }) {
+  const list = value ?? [];
+  const set = (i: number, p: Partial<{ label: string; url: string }>) => onChange(list.map((x, j) => (j === i ? { ...x, ...p } : x)));
+  return (
+    <div className="field-block wide">
+      <span className="field-label">其他链接（可选）</span>
+      {list.length > 0 && (
+        <ul className="link-rows">
+          {list.map((l, i) => (
+            <li key={i}>
+              <input aria-label={`第 ${i + 1} 个链接的名称`} value={l.label} placeholder="如 力扣" onChange={(e) => set(i, { label: e.target.value })} />
+              <input aria-label={`第 ${i + 1} 个链接的地址`} value={l.url} placeholder="https://…" onChange={(e) => set(i, { url: e.target.value })} />
+              <button type="button" className="link-del" aria-label={`删除第 ${i + 1} 个链接`} onClick={() => onChange(list.filter((_, j) => j !== i))}>
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="bullets-foot">
+        <button type="button" className="link-btn add-line" onClick={() => onChange([...list, { label: "", url: "" }])}>
+          ＋ 添加链接
+        </button>
+        {list.length === 0 && <span className="quick-label">力扣、掘金、作品集、作品演示等</span>}
+      </div>
     </div>
   );
 }

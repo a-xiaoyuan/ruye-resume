@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ageFrom, lintDocument, MODULE_LABELS, newId, type LintIssue, type Module, type RuyeDocument, type SkillCategory } from "../../../../packages/schema/src/index.ts";
 import { addItem, itemTitle, moveItem, removeItem, replaceModule, updateItem, type ListItem, type ListModule } from "../doc-ops.ts";
 import { Icon } from "./icons.tsx";
-import { BulletList, ChoiceField, PhotoField, TagInput, TextArea, TextField } from "./fields.tsx";
+import { BulletList, ChoiceField, LinkList, PhotoField, TagInput, TextArea, TextField } from "./fields.tsx";
 import { DateRange, MonthPicker } from "./DatePicker.tsx";
 import { radioKeys, radioTabIndex } from "../a11y.ts";
 
@@ -20,12 +20,13 @@ const MODULE_HINTS: Record<string, string> = {
   job_intention: "岗位与城市写具体；期望薪资一般不建议写。",
   skills: "两种写法：分类列表适合列技术栈，描述句适合写掌握深度。可以只用一种，也可以混用。",
   education: "校招建议把教育放在前面；亮点写 GPA、专业排名、奖学金。",
-  work: "按时间倒序，写清你负责什么、做成了什么。",
-  internship: "按时间倒序；技术栈回车添加。",
+  work: "按时间倒序，写清你负责什么、做成了什么。一段经历做了几个项目时，在要点里单独一行写「项目名：」当小标题。",
+  internship: "按时间倒序；技术栈回车添加。一段实习做了几个项目时，在要点里单独一行写「项目名：」当小标题。",
   project: "突出你负责的部分和结果；链接放可以打开的仓库或演示地址。",
   research: "写清课题、你的分工与产出。",
   paper: "期刊 / 会议与日期尽量写全。",
   award: "只放与目标岗位相关、有区分度的奖项。",
+  campus: "学生会、社团、助教、志愿活动等。写清职务和做成的事，例如「组织 3 场技术分享，累计 400 人参加」。",
   summary: "1～3 句，写和岗位相关、有事实支撑的特质，例如「坚持写技术博客，累计 40 篇」。换行分段。",
 };
 
@@ -62,7 +63,7 @@ export function ModuleEditor({ doc, module: m, onChange, onRemove, onError, onRe
         </button>
       </div>
       {MODULE_HINTS[m.type] && <p className="editor-sub">{MODULE_HINTS[m.type]}</p>}
-      {(m.type === "work" || m.type === "internship" || m.type === "project" || m.type === "research") && (
+      {(m.type === "work" || m.type === "internship" || m.type === "campus" || m.type === "project" || m.type === "research") && (
         <details className="guide">
           <summary>写法提示</summary>
           <ul>
@@ -82,12 +83,13 @@ export function ModuleEditor({ doc, module: m, onChange, onRemove, onError, onRe
           <TextField label="所在城市" value={m.data.location} onChange={(v) => patchData({ location: v })} placeholder="如 天津" />
           <PhotoField value={m.data.photoDataUrl} onChange={(v) => patchData({ photoDataUrl: v })} onError={onError} />
           {/* 不是每份简历都要的资料收在这里；填过的话默认展开 */}
-          <details className="guide more-fields" open={!!(m.data.github || m.data.website || m.data.blog || m.data.gender || m.data.birthday) || undefined}>
-            <summary>更多资料（GitHub、个人网站、性别、出生年月）</summary>
+          <details className="guide more-fields" open={!!(m.data.github || m.data.website || m.data.blog || m.data.customLinks?.length || m.data.gender || m.data.birthday) || undefined}>
+            <summary>更多资料（GitHub、个人网站、其他链接、性别、出生年月）</summary>
             <div className="form-grid">
               <TextField label="GitHub" value={m.data.github} onChange={(v) => patchData({ github: v })} placeholder="https://github.com/…" />
               <TextField label="个人网站" value={m.data.website} onChange={(v) => patchData({ website: v })} />
               <TextField label="博客" value={m.data.blog} onChange={(v) => patchData({ blog: v })} />
+              <LinkList value={m.data.customLinks} onChange={(v) => patchData({ customLinks: v })} />
               <ChoiceField label="性别（可选）" value={m.data.gender} onChange={(v) => patchData({ gender: v })} options={["男", "女"]} />
               <MonthPicker label="出生年月（可选）" value={m.data.birthday} onChange={(v) => patchData({ birthday: v })} related={`${new Date().getFullYear() - 21}-01`} />
               {m.data.birthday && (
@@ -351,7 +353,7 @@ function ItemsEditor({
           setOpen(r.itemId);
         }}
       >
-        ＋ 添加{MODULE_LABELS[m.type].replace(/经历|情况|发表|背景/, "")}
+        ＋ 添加{m.type === "campus" ? "一段经历" : MODULE_LABELS[m.type].replace(/经历|情况|发表|背景/, "")}
       </button>
     </div>
   );
@@ -377,11 +379,23 @@ function itemFields(type: ListModule["type"], it: Record<string, any>, set: (p: 
       return (
         <>
           <TextField label="公司 / 组织" value={it.org} onChange={(v) => set({ org: v })} />
+          <TextField label="部门 / 团队（可选）" value={it.department} onChange={(v) => set({ department: v })} placeholder="如 基础架构部" />
           <TextField label="岗位" value={it.title} onChange={(v) => set({ title: v })} />
           {dates()}
+          <TextField label="参与项目（可选）" value={it.project} onChange={(v) => set({ project: v })} placeholder="如 统一认证中心；多个用顿号隔开" wide />
           <TextArea label="一句话背景（可选）" value={it.summary} onChange={(v) => set({ summary: v })} placeholder="如 电商订单与优惠券服务" />
           <TagInput label="技术栈" value={it.techStack} onChange={(v) => set({ techStack: v })} suggest={techSuggest} />
           <BulletList label="职责与成果" value={it.bullets ?? []} onChange={(v) => set({ bullets: v })} placeholder={BULLET_HINT} />
+        </>
+      );
+    case "campus":
+      return (
+        <>
+          <TextField label="组织 / 社团" value={it.org} onChange={(v) => set({ org: v })} placeholder="如 计算机学院学生会" />
+          <ChoiceField label="职务" value={it.title} onChange={(v) => set({ title: v })} options={["部长", "副部长", "社长", "干事", "助教", "志愿者"]} />
+          {dates()}
+          <TextArea label="一句话背景（可选）" value={it.summary} onChange={(v) => set({ summary: v })} placeholder="如 学院 ACM 兴趣社，成员 60 余人" />
+          <BulletList label="做了什么、做成了什么" value={it.bullets ?? []} onChange={(v) => set({ bullets: v })} placeholder="组织 3 场技术分享，累计 400 人参加" />
         </>
       );
     case "project":

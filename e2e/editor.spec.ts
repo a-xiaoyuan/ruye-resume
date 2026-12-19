@@ -7,6 +7,11 @@ async function ready(page: Page) {
   await expect(page.locator(".busy-flag")).toHaveCount(0);
 }
 
+/** 窄屏只放编辑区，预览是折叠的，这时只等排版结束 */
+async function settled(page: Page) {
+  await expect(page.locator(".busy-flag")).toHaveCount(0);
+}
+
 const nameField = (page: Page) => page.getByLabel("姓名", { exact: true });
 
 test.beforeEach(async ({ page }) => {
@@ -155,7 +160,7 @@ test("多行输入框：窗口从窄变宽后重新计算高度，不留大片�
   // 在窄屏下打开（高度按窄宽度量出来），再拉宽
   await page.setViewportSize({ width: 375, height: 812 });
   await page.reload();
-  await ready(page);
+  await settled(page);
   const box = page.locator(".studio textarea").filter({ hasText: /./ }).first();
   await box.scrollIntoViewIfNeeded();
   const narrow = await box.evaluate((el) => el.getBoundingClientRect().height);
